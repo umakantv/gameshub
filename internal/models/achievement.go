@@ -52,19 +52,10 @@ type PlayerStats struct {
 	PlayerID int64  `json:"player_id"`
 	Username string `json:"username"`
 
-	// Scoreboard-based stats (populated dynamically)
-	CoinsCollected int64 `json:"coins_collected"`
-	TimeToSolve    int64 `json:"time_to_solve"` // in seconds
-	MovesMade      int64 `json:"moves_made"`
-	HintsUsed      int64 `json:"hints_used"`
+	// Scores keyed by scoreboard name (populated dynamically from the DB)
+	Scores map[string]int64 `json:"scores"`
 
 	// Aggregated stats
-	TotalScore       int64 `json:"total_score"`
-	LevelsCompleted  int   `json:"levels_completed"`
-	PerfectSolves    int   `json:"perfect_solves"`    // solved without hints
-	FastSolves       int   `json:"fast_solves"`       // solved under time threshold
-	ConsecutiveWins  int   `json:"consecutive_wins"`
-	TotalPlayTime    int64 `json:"total_play_time"`   // in minutes
 	AchievementsEarned int `json:"achievements_earned"`
 }
 

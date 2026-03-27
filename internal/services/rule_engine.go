@@ -223,21 +223,16 @@ func (s *RuleEngineService) EvaluateCustomRule(playerID int64, ruleStr string) (
 
 // statsToMap converts PlayerStats to a map for the rule engine
 func statsToMap(stats *models.PlayerStats) map[string]interface{} {
-	return map[string]interface{}{
+	attributes := map[string]interface{}{
 		"player_id":           stats.PlayerID,
 		"username":            stats.Username,
-		"coins_collected":     stats.CoinsCollected,
-		"time_to_solve":       stats.TimeToSolve,
-		"moves_made":          stats.MovesMade,
-		"hints_used":          stats.HintsUsed,
-		"total_score":         stats.TotalScore,
-		"levels_completed":    stats.LevelsCompleted,
-		"perfect_solves":      stats.PerfectSolves,
-		"fast_solves":         stats.FastSolves,
-		"consecutive_wins":    stats.ConsecutiveWins,
-		"total_play_time":     stats.TotalPlayTime,
 		"achievements_earned": stats.AchievementsEarned,
 	}
+	// Dynamically add all scoreboard scores keyed by scoreboard name
+	for name, score := range stats.Scores {
+		attributes[name] = score
+	}
+	return attributes
 }
 
 // ValidateRule validates a rule string syntax

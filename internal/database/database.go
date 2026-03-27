@@ -957,9 +957,10 @@ func (db *DB) GetPlayerStats(playerID int64) (*models.PlayerStats, error) {
 	stats := &models.PlayerStats{
 		PlayerID: playerID,
 		Username: player.Username,
+		Scores:   make(map[string]int64),
 	}
 
-	// Get scores from scoreboards by name
+	// Get scores from scoreboards by name (dynamically keyed)
 	scoreboards, err := db.GetScoreboardsByGameID(player.GameID)
 	if err != nil {
 		return nil, err
@@ -970,28 +971,7 @@ func (db *DB) GetPlayerStats(playerID int64) (*models.PlayerStats, error) {
 		if err != nil || score == nil {
 			continue
 		}
-		switch sb.Name {
-		case "coins_collected":
-			stats.CoinsCollected = score.Score
-		case "time_to_solve":
-			stats.TimeToSolve = score.Score
-		case "moves_made":
-			stats.MovesMade = score.Score
-		case "hints_used":
-			stats.HintsUsed = score.Score
-		case "total_score":
-			stats.TotalScore = score.Score
-		case "levels_completed":
-			stats.LevelsCompleted = int(score.Score)
-		case "perfect_solves":
-			stats.PerfectSolves = int(score.Score)
-		case "fast_solves":
-			stats.FastSolves = int(score.Score)
-		case "consecutive_wins":
-			stats.ConsecutiveWins = int(score.Score)
-		case "total_play_time":
-			stats.TotalPlayTime = score.Score
-		}
+		stats.Scores[sb.Name] = score.Score
 	}
 
 	// Count achievements earned

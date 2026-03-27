@@ -375,21 +375,15 @@ curl -s -X POST "$BASE_URL/player/$PLAYER_ID/check-levels" \
 
 ### Expected Response:
 
+> **Note:** `speed = 150` does **not** satisfy `speed >= 200`, so **Speed Racer is NOT earned** here.
+> Level 2 requires `speed >= 100` which IS satisfied.
+
 **Achievements:**
 ```json
 {
-  "new_achievements": [
-    {
-      "id": 1,
-      "player_id": 1,
-      "achievement_id": 2,
-      "earned_at": "...",
-      "achievement_name": "Speed Racer",
-      "points": 20
-    }
-  ],
-  "all_achievements": [...],
-  "total_points": 20
+  "new_achievements": [],
+  "all_achievements": [],
+  "total_points": 0
 }
 ```
 
@@ -443,20 +437,19 @@ curl -s -X POST "$BASE_URL/player/$PLAYER_ID/check-achievements" \
 
 ### Expected Response:
 
+> **Note:** `Combo Master` requires `lap_time <= 30 AND accuracy >= 90`. Accuracy is not set yet,
+> so **only Speed Demon is earned** here. Combo Master will unlock in Step 9 when accuracy is set.
+
 ```json
 {
   "new_achievements": [
     {
       "achievement_name": "Speed Demon",
       "points": 25
-    },
-    {
-      "achievement_name": "Combo Master",
-      "points": 50
     }
   ],
   "all_achievements": [...],
-  "total_points": 95
+  "total_points": 25
 }
 ```
 
@@ -485,16 +478,24 @@ curl -s -X POST "$BASE_URL/player/$PLAYER_ID/check-achievements" \
 
 ### Expected Response:
 
+> **Note:** Now that `accuracy = 95` satisfies `accuracy >= 90`, both **Precision Driver** and
+> **Combo Master** (`lap_time <= 30 AND accuracy >= 90`) are earned together.
+> Running total: Speed Demon (25) + Precision Driver (30) + Combo Master (50) = **105**.
+
 ```json
 {
   "new_achievements": [
     {
       "achievement_name": "Precision Driver",
       "points": 30
+    },
+    {
+      "achievement_name": "Combo Master",
+      "points": 50
     }
   ],
   "all_achievements": [...],
-  "total_points": 125
+  "total_points": 105
 }
 ```
 
@@ -527,6 +528,8 @@ curl -s -X POST "$BASE_URL/player/$PLAYER_ID/check-levels" \
 
 ### Expected Response:
 
+> **Note:** Nitro Hunter earns. Running total: 25 + 30 + 50 + 15 = **120**.
+
 ```json
 {
   "new_achievements": [
@@ -535,23 +538,22 @@ curl -s -X POST "$BASE_URL/player/$PLAYER_ID/check-levels" \
       "points": 15
     }
   ],
-  "total_points": 140
+  "total_points": 120
 }
 ```
 
 **Level Unlocks:**
+
+> **Note:** Level 4 requires `speed >= 180 AND accuracy >= 80 AND nitro_picks >= 5`.
+> `speed = 150` does **not** satisfy `speed >= 180`, so **Level 4 is NOT unlocked**.
+
 ```json
 {
-  "newly_unlocked": [
-    {
-      "level_number": 4,
-      "level_name": "The Grand Prix"
-    }
-  ],
+  "newly_unlocked": [],
   "all_unlocked": [...],
   "next_locked": {
-    "level_number": 5,
-    "level_name": "Championship"
+    "level_number": 3,
+    "level_name": "The Circuit"
   }
 }
 ```
@@ -580,6 +582,8 @@ curl -s -X POST "$BASE_URL/player/$PLAYER_ID/check-achievements" \
 
 ### Expected Response:
 
+> Running total: 25 + 30 + 50 + 15 + 40 = **160**.
+
 ```json
 {
   "new_achievements": [
@@ -589,7 +593,7 @@ curl -s -X POST "$BASE_URL/player/$PLAYER_ID/check-achievements" \
     }
   ],
   "all_achievements": [...],
-  "total_points": 180
+  "total_points": 160
 }
 ```
 
@@ -622,6 +626,8 @@ curl -s -X POST "$BASE_URL/player/$PLAYER_ID/check-levels" \
 
 ### Expected Response:
 
+> Running total: 25 + 30 + 50 + 15 + 40 + 35 = **195**.
+
 ```json
 {
   "new_achievements": [
@@ -631,11 +637,17 @@ curl -s -X POST "$BASE_URL/player/$PLAYER_ID/check-levels" \
     }
   ],
   "all_achievements": [...],
-  "total_points": 215
+  "total_points": 195
 }
 ```
 
 **Level Unlocks:**
+
+> **Note:** Level 5 requires `total_score >= 3000 AND perfect_runs >= 2`.
+> Both conditions are now met (total_score=6000, perfect_runs=5).
+> Level 3 and Level 4 remain locked (`levels_completed` never scored; `speed=150 < 180`).
+> `next_locked` is Level 3 — the lowest-numbered still-locked level.
+
 ```json
 {
   "newly_unlocked": [
@@ -645,7 +657,10 @@ curl -s -X POST "$BASE_URL/player/$PLAYER_ID/check-levels" \
     }
   ],
   "all_unlocked": [...],
-  "next_locked": null
+  "next_locked": {
+    "level_number": 3,
+    "level_name": "The Circuit"
+  }
 }
 ```
 
@@ -690,27 +705,31 @@ done
 
 ### Expected Final Achievements:
 
+> **Note:** `Speed Racer` (`speed >= 200`) is **never earned** because speed stays at 150.
+> 6 out of 7 achievements are earned.
+
 ```json
 [
-  {"name": "Speed Demon", "points": 25},
-  {"name": "Speed Racer", "points": 20},
+  {"name": "Speed Demon",      "points": 25},
   {"name": "Precision Driver", "points": 30},
-  {"name": "Nitro Hunter", "points": 15},
-  {"name": "High Scorer", "points": 40},
-  {"name": "Perfect Racer", "points": 35},
-  {"name": "Combo Master", "points": 50}
+  {"name": "Combo Master",     "points": 50},
+  {"name": "Nitro Hunter",     "points": 15},
+  {"name": "High Scorer",      "points": 40},
+  {"name": "Perfect Racer",    "points": 35}
 ]
 ```
 
-**Total Points: 215**
+**Total Points: 195**
 
 ### Expected Unlocked Levels:
+
+> **Note:** Only Levels 2 and 5 unlock.
+> - Level 3 (`levels_completed >= 1 AND lap_time <= 60`): `levels_completed` is never scored → locked.
+> - Level 4 (`speed >= 180 AND accuracy >= 80 AND nitro_picks >= 5`): `speed = 150 < 180` → locked.
 
 ```json
 [
   {"level_number": 2, "level_name": "The Track"},
-  {"level_number": 3, "level_name": "The Circuit"},
-  {"level_number": 4, "level_name": "The Grand Prix"},
   {"level_number": 5, "level_name": "Championship"}
 ]
 ```
